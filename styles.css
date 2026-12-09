@@ -9,8 +9,12 @@
 .registryDisplay [hidden] { display: none; }
 #result-count { font-weight: inherit; }
 
+.registryMain {
+  --registry-filter-inset: 20px;
+}
+
 .registryFind {
-  padding: 20px;
+  padding: var(--registry-filter-inset);
 }
 
 .registryFind .registrySearch,
@@ -29,8 +33,8 @@
 }
 
 @media (max-width: 720px) {
-  .registryFind {
-    padding: 16px;
+  .registryMain {
+    --registry-filter-inset: 16px;
   }
 
   .registryFind .registrySearch,
@@ -41,4 +45,31 @@
   .registryFind .registrySearch + .registryFilters {
     margin-top: 16px;
   }
+}
+
+.registryMain .registryStatuses {
+  margin-inline: calc(var(--registry-filter-inset) + 1px);
+}
+
+.registryFind .registryFilters label {
+  position: relative;
+}
+
+.registryFind .registryFilters select {
+  appearance: none;
+  padding-inline-end: 32px;
+}
+
+.registryFind .registryFilters label::after {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: solid var(--green-dark);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-65%) rotate(45deg);
+  pointer-events: none;
+  content: "";
 }
