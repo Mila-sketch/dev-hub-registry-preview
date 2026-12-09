@@ -79,3 +79,20 @@
 .registryTop .topActions .primaryButton {
   font-weight: 400;
 }
+
+.registryStatuses .registryTileTitle,
+.registryStatuses small {
+  font-weight: 400;
+}
+
+.registryToolbar,
+.registryToolbar > a,
+.registryToolbar .registryMode a,
+.registryTable th {
+  font-weight: 400;
+}
+
+.registryTable th {
+  text-align: center;
+  vertical-align: middle;
+}
