@@ -8,3 +8,37 @@
 .registryDisplay[data-display="cards"] > .registryTableWrap,
 .registryDisplay [hidden] { display: none; }
 #result-count { font-weight: inherit; }
+
+.registryFind {
+  padding: 20px;
+}
+
+.registryFind .registrySearch,
+.registryFind .registryFilters {
+  gap: 16px;
+}
+
+.registryFind .registrySearch + .registryFilters {
+  margin-top: 18px;
+}
+
+.registryFind input[type="search"],
+.registryFind select,
+.registryFind button[type="submit"] {
+  font-weight: 400;
+}
+
+@media (max-width: 720px) {
+  .registryFind {
+    padding: 16px;
+  }
+
+  .registryFind .registrySearch,
+  .registryFind .registryFilters {
+    gap: 12px;
+  }
+
+  .registryFind .registrySearch + .registryFilters {
+    margin-top: 16px;
+  }
+}
