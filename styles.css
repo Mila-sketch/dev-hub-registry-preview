@@ -80,7 +80,10 @@
   font-weight: 400;
 }
 
-.registryStatuses .registryTileTitle,
+.registryStatuses .registryTileTitle {
+  font-weight: 300;
+}
+
 .registryStatuses small {
   font-weight: 400;
 }
