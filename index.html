@@ -48,7 +48,7 @@ const cards = [...display.querySelectorAll('.developmentCard')];
 const search = filters.elements.namedItem('q');
 const chosen = name => {
   const select = filters.elements.namedItem(name);
-  return select.value ? select.selectedOptions[0].textContent.trim() : '';
+  return select.selectedIndex > 0 ? select.selectedOptions[0].textContent.trim() : '';
 };
 
 function filterRegistry() {
