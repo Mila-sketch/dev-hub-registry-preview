@@ -18,6 +18,42 @@
 .registryDepartmentPicker label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
 .registryDepartmentPicker input { flex: none; margin: 2px 0 0; accent-color: var(--green); }
 .registryStatusSelect { border: 0; color: var(--ink); font-family: inherit; cursor: pointer; }
+
+.registryTable > :is(thead, tbody) > tr > :is(th, td):not(:first-child) {
+  border-inline-start: 1px solid #e3ebe6;
+}
+
+.registryStatusControl {
+  position: relative;
+  display: inline-block;
+  color: var(--green-dark);
+}
+
+.registryStatusControl:has(> .green) {
+  color: #fff;
+}
+
+.registryStatusControl > select {
+  appearance: none;
+  display: block;
+  min-width: 86px;
+  min-height: 27px;
+  padding: 5px 25px 5px 10px;
+}
+
+.registryStatusControl::after {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-68%) rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
 </style></head><body><div class="shell"><button class="mobileMenuButton" type="button" aria-label="Открыть меню" aria-controls="_R_ma_" aria-expanded="false">☰</button>
 <aside class="sidebar " id="_R_ma_"><div class="brand"><strong class="demoBrand">ПРОТОТИП</strong><span>DEV HUB</span><button class="mobileMenuClose" type="button" aria-label="Закрыть меню">×</button></div>
 <nav class="nav" aria-label="Основная навигация"><a href="#ideas" class="navItem active"><span>Реестр разработок</span><b>39</b></a><a href="#ideas" class="navItem "><span>Кто чем занят</span></a><a href="#ideas" class="navItem "><span>Мои разработки</span></a><a href="#ideas" class="navItem "><span>Готовые разработки</span></a><a href="#ideas" class="navItem "><span>Как мы работаем</span></a></nav><div class="sidebarFooter"><div class="avatar">МФ</div><div><strong>Мила Фисенко</strong><span>Сотрудник</span></div><a aria-label="Выйти" aria-disabled="true">↗</a></div></aside>
@@ -103,7 +139,10 @@ const records = tableRows.map((row, index) => {
   statusOptions.forEach(option => {
     statusSelect.add(new Option(option.textContent, option.value, false, option.textContent === record.status));
   });
-  row.cells[2].replaceChildren(statusSelect);
+  const statusControl = document.createElement('span');
+  statusControl.className = 'registryStatusControl';
+  statusControl.append(statusSelect);
+  row.cells[2].replaceChildren(statusControl);
   updateRecordStatus(record, card, statusSelect);
   statusSelect.addEventListener('change', () => {
     updateRecordStatus(record, card, statusSelect);
