@@ -70,3 +70,12 @@
   pointer-events: none;
   content: "";
 }
+
+.registryTop .topActions {
+  gap: 18px;
+}
+
+.registryTop .registryBot,
+.registryTop .topActions .primaryButton {
+  font-weight: 400;
+}
