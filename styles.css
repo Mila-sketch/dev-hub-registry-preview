@@ -47,9 +47,6 @@
   }
 }
 
-.registryMain .registryStatuses {
-  margin-inline: calc(var(--registry-filter-inset) + 1px);
-}
 
 .registryFind .registryFilters label {
   position: relative;
