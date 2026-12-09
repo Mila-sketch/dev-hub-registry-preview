@@ -11,6 +11,13 @@
 .registryTableMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 3px; }
 .registryTableMeta .registryTableCode { margin: 0; }
 .registryTableAuthor { color: var(--muted); font-size: 11px; }
+
+.registryDepartmentPicker { min-width: 120px; }
+.registryDepartmentPicker summary { color: var(--green-dark); cursor: pointer; }
+.registryDepartmentPicker fieldset { display: grid; gap: 6px; margin: 8px 0 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.registryDepartmentPicker label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+.registryDepartmentPicker input { flex: none; margin: 2px 0 0; accent-color: var(--green); }
+.registryStatusSelect { border: 0; color: var(--ink); font-family: inherit; cursor: pointer; }
 </style></head><body><div class="shell"><button class="mobileMenuButton" type="button" aria-label="Открыть меню" aria-controls="_R_ma_" aria-expanded="false">☰</button>
 <aside class="sidebar " id="_R_ma_"><div class="brand"><strong class="demoBrand">ПРОТОТИП</strong><span>DEV HUB</span><button class="mobileMenuClose" type="button" aria-label="Закрыть меню">×</button></div>
 <nav class="nav" aria-label="Основная навигация"><a href="#ideas" class="navItem active"><span>Реестр разработок</span><b>39</b></a><a href="#ideas" class="navItem "><span>Кто чем занят</span></a><a href="#ideas" class="navItem "><span>Мои разработки</span></a><a href="#ideas" class="navItem "><span>Готовые разработки</span></a><a href="#ideas" class="navItem "><span>Как мы работаем</span></a></nav><div class="sidebarFooter"><div class="avatar">МФ</div><div><strong>Мила Фисенко</strong><span>Сотрудник</span></div><a aria-label="Выйти" aria-disabled="true">↗</a></div></aside>
@@ -22,7 +29,7 @@
 <nav class="registryMode" aria-label="Вид реестра"><a href="#ideas" aria-current="true">Таблица</a><a href="#ideas">Карточки</a></nav></div><div class="registryDisplay" data-display="table"><div class="registryTableWrap">
 <table class="registryTable">
 <thead>
-<tr><th scope="col">Дата добавления</th><th scope="col">Название</th><th scope="col">Статус</th><th scope="col">Тип</th><th scope="col">Исполнитель</th><th scope="col">Отделы</th><th scope="col">Желаемый срок</th></tr></thead>
+<tr><th scope="col">Дата</th><th scope="col">Название</th><th scope="col">Статус</th><th scope="col">Тип</th><th scope="col">Исполнитель</th><th scope="col">Отделы</th><th scope="col">Дедлайн</th></tr></thead>
 <tbody>
 <tr><td>17.09.2026</td><td class="registryTableTitle"><a href="#ideas">Раскладывать записи и итоги встреч Навстрече по клиентам</a><div class="registryTableMeta"><span class="registryTableCode">DEV-014</span><span class="registryTableAuthor" data-author="Дмитрий Комратов">Автор: Дмитрий Комратов</span></div><p>Навстрече делает резюме и транскрипции встреч. Нужно автоматически сохранять их в клиентские папки и находить через поиск.</p></td><td><span class="status green">Готово</span></td><td>Автоматизация</td><td>Дмитрий Комратов</td><td>Все отделы</td><td>29.09.2026</td></tr>
 <tr><td>17.09.2026</td><td class="registryTableTitle"><a href="#ideas">Подключить Т-Банк и готовить платежные поручения из счетов</a><div class="registryTableMeta"><span class="registryTableCode">DEV-005</span><span class="registryTableAuthor" data-author="Дмитрий Комратов">Автор: Дмитрий Комратов</span></div><p>Создавать черновики платежных поручений из счетов в Т-Бизнесе и использовать интеграцию для финансовых сверок.</p></td><td><span class="status green">Готово</span></td><td>Бот</td><td>Юлия Людаговская</td><td>Финансы</td><td>18.09.2026</td></tr>
@@ -56,6 +63,80 @@ const filters = document.querySelector('.registryFind form');
 const tableRows = [...display.querySelectorAll('tbody tr')];
 const cards = [...display.querySelectorAll('.developmentCard')];
 const search = filters.elements.namedItem('q');
+const departmentOptions = [...filters.elements.namedItem('department').options].slice(1);
+const statusOptions = [...filters.elements.namedItem('status').options].slice(1);
+const statusColors = { new: 'sand', in_progress: 'mint', done: 'green' };
+
+function updateRecordStatus(record, card, select) {
+  record.status = select.selectedOptions[0].textContent;
+  const style = 'status ' + statusColors[select.value];
+  select.className = style + ' registryStatusSelect';
+  const cardBadge = card.querySelector('.status');
+  cardBadge.className = style;
+  cardBadge.textContent = record.status;
+}
+
+function updateRecordDepartments(record, card, summary, inputs) {
+  record.departments = inputs.filter(input => input.checked).map(input => input.value);
+  const [first, ...other] = record.departments;
+  summary.textContent = first ? first + (other.length ? '…' : '') : 'Не указаны';
+  summary.title = record.departments.join(', ');
+  const cardFacts = card.querySelector('.developmentCardFacts');
+  cardFacts.querySelectorAll('.developmentDepartment').forEach(item => item.remove());
+  record.departments.forEach(department => {
+    const item = document.createElement('span');
+    item.className = 'developmentDepartment';
+    item.textContent = department;
+    cardFacts.append(item);
+  });
+}
+
+const records = tableRows.map((row, index) => {
+  const record = {
+    status: row.cells[2].textContent.trim(),
+    departments: row.cells[5].textContent.split(',').map(value => value.trim()).filter(Boolean),
+  };
+  const name = row.querySelector('.registryTableCode').textContent;
+  const card = cards[index];
+  const statusSelect = document.createElement('select');
+  statusSelect.setAttribute('aria-label', 'Статус ' + name);
+  statusOptions.forEach(option => {
+    statusSelect.add(new Option(option.textContent, option.value, false, option.textContent === record.status));
+  });
+  row.cells[2].replaceChildren(statusSelect);
+  updateRecordStatus(record, card, statusSelect);
+  statusSelect.addEventListener('change', () => {
+    updateRecordStatus(record, card, statusSelect);
+    filterRegistry(false);
+  });
+
+  const picker = document.createElement('details');
+  picker.className = 'registryDepartmentPicker';
+  const summary = document.createElement('summary');
+  const menu = document.createElement('fieldset');
+  menu.setAttribute('aria-label', 'Отделы ' + name);
+  const inputs = departmentOptions.map(option => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = option.textContent;
+    input.checked = record.departments.includes(input.value);
+    label.append(input, input.value);
+    menu.append(label);
+    return input;
+  });
+  picker.append(summary, menu);
+  row.cells[5].replaceChildren(picker);
+  updateRecordDepartments(record, card, summary, inputs);
+  picker.addEventListener('change', event => {
+    const [all, ...specific] = inputs;
+    if (event.target === all && all.checked) specific.forEach(input => { input.checked = false; });
+    else if (event.target !== all && event.target.checked) all.checked = false;
+    updateRecordDepartments(record, card, summary, inputs);
+    filterRegistry(false);
+  });
+  return record;
+});
 const chosen = name => {
   const select = filters.elements.namedItem(name);
   return select.selectedIndex > 0 ? select.selectedOptions[0].textContent.trim() : '';
@@ -91,7 +172,7 @@ function renderPage() {
   }
 }
 
-function filterRegistry() {
+function filterRegistry(resetPage = true) {
   const phrase = search.value.trim().toLocaleLowerCase('ru');
   const department = chosen('department');
   const type = chosen('type');
@@ -99,14 +180,17 @@ function filterRegistry() {
   const status = chosen('status');
   matchingRows = [];
   tableRows.forEach((row, index) => {
-    const matches = row.textContent.toLocaleLowerCase('ru').includes(phrase)
-      && (!status || row.cells[2].textContent.trim() === status)
+    const record = records[index];
+    const searchable = [...row.cells].filter((_, cell) => cell !== 2 && cell !== 5).map(cell => cell.textContent);
+    searchable.push(record.status, ...record.departments);
+    const matches = searchable.join(' ').toLocaleLowerCase('ru').includes(phrase)
+      && (!status || record.status === status)
       && (!type || row.cells[3].textContent.trim() === type)
       && (!person || [row.cells[4].textContent.trim(), row.querySelector('[data-author]').dataset.author].includes(person))
-      && (!department || row.cells[5].textContent.split(',').some(value => value.trim() === department));
+      && (!department || record.departments.includes(department));
     if (matches) matchingRows.push(index);
   });
-  currentPage = 1;
+  currentPage = resetPage ? 1 : Math.min(currentPage, Math.max(1, Math.ceil(matchingRows.length / pageSize)));
   renderPage();
 }
 
@@ -123,7 +207,7 @@ filters.addEventListener('submit', event => {
   event.preventDefault();
   filterRegistry();
 });
-filters.addEventListener('change', filterRegistry);
+filters.addEventListener('change', () => filterRegistry());
 document.querySelector('.registryToolbar > a').addEventListener('click', event => {
   event.preventDefault();
   filters.reset();
