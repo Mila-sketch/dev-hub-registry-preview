@@ -12,11 +12,6 @@
 .registryTableMeta .registryTableCode { margin: 0; }
 .registryTableAuthor { color: var(--muted); font-size: 11px; }
 
-.registryDepartmentPicker { min-width: 120px; }
-.registryDepartmentPicker summary { color: var(--green-dark); cursor: pointer; }
-.registryDepartmentPicker fieldset { display: grid; gap: 6px; margin: 8px 0 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
-.registryDepartmentPicker label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
-.registryDepartmentPicker input { flex: none; margin: 2px 0 0; accent-color: var(--green); }
 .registryStatusSelect { border: 0; color: var(--ink); font-family: inherit; cursor: pointer; }
 
 .registryTable > :is(thead, tbody) > tr > :is(th, td):not(:first-child) {
@@ -99,7 +94,6 @@ const filters = document.querySelector('.registryFind form');
 const tableRows = [...display.querySelectorAll('tbody tr')];
 const cards = [...display.querySelectorAll('.developmentCard')];
 const search = filters.elements.namedItem('q');
-const departmentOptions = [...filters.elements.namedItem('department').options].slice(1);
 const statusOptions = [...filters.elements.namedItem('status').options].slice(1);
 const statusColors = { new: 'sand', in_progress: 'mint', done: 'green' };
 
@@ -110,21 +104,6 @@ function updateRecordStatus(record, card, select) {
   const cardBadge = card.querySelector('.status');
   cardBadge.className = style;
   cardBadge.textContent = record.status;
-}
-
-function updateRecordDepartments(record, card, summary, inputs) {
-  record.departments = inputs.filter(input => input.checked).map(input => input.value);
-  const [first, ...other] = record.departments;
-  summary.textContent = first ? first + (other.length ? '…' : '') : 'Не указаны';
-  summary.title = record.departments.join(', ');
-  const cardFacts = card.querySelector('.developmentCardFacts');
-  cardFacts.querySelectorAll('.developmentDepartment').forEach(item => item.remove());
-  record.departments.forEach(department => {
-    const item = document.createElement('span');
-    item.className = 'developmentDepartment';
-    item.textContent = department;
-    cardFacts.append(item);
-  });
 }
 
 const records = tableRows.map((row, index) => {
@@ -149,31 +128,6 @@ const records = tableRows.map((row, index) => {
     filterRegistry(false);
   });
 
-  const picker = document.createElement('details');
-  picker.className = 'registryDepartmentPicker';
-  const summary = document.createElement('summary');
-  const menu = document.createElement('fieldset');
-  menu.setAttribute('aria-label', 'Отделы ' + name);
-  const inputs = departmentOptions.map(option => {
-    const label = document.createElement('label');
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.value = option.textContent;
-    input.checked = record.departments.includes(input.value);
-    label.append(input, input.value);
-    menu.append(label);
-    return input;
-  });
-  picker.append(summary, menu);
-  row.cells[5].replaceChildren(picker);
-  updateRecordDepartments(record, card, summary, inputs);
-  picker.addEventListener('change', event => {
-    const [all, ...specific] = inputs;
-    if (event.target === all && all.checked) specific.forEach(input => { input.checked = false; });
-    else if (event.target !== all && event.target.checked) all.checked = false;
-    updateRecordDepartments(record, card, summary, inputs);
-    filterRegistry(false);
-  });
   return record;
 });
 const chosen = name => {
